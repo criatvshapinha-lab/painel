@@ -97,9 +97,192 @@ a { color:#dcb0ff; }
 </style>
 """
 
-@app.route("/fundo")
-def fundo():
-    return send_from_directory(app.root_path, IMAGEM)
+
+@app.route("/painel")
+def painel():
+    if not session.get("logado"):
+        return redirect(url_for("login"))
+
+    return render_template_string("""
+    <!doctype html>
+    <html lang="pt-br">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>ZELDRYS</title>
+      """ + ESTILO + """
+      <style>
+        body {
+          display:block;
+          min-height:100vh;
+          padding:0;
+          background-attachment:fixed;
+        }
+        .app { min-height:100vh; padding:22px; padding-left:90px; }
+        .topbar {
+          display:flex; justify-content:space-between;
+          align-items:center; gap:12px; margin-bottom:30px;
+        }
+        .brand { color:#e7baff; font-size:27px; font-weight:bold; letter-spacing:3px; }
+        .brand small { display:block; font-size:10px; letter-spacing:4px; color:#c58aff; margin-top:4px; }
+        .dot {
+          position:fixed; left:18px; top:22px; z-index:10;
+          width:48px; height:48px; border-radius:50%;
+          border:1px solid #d28aff; background:#31094d;
+          color:white; font-size:23px; cursor:pointer;
+          box-shadow:0 0 18px #a52cff;
+        }
+        .sidebar {
+          position:fixed; z-index:9; left:0; top:0; bottom:0;
+          width:250px; padding:90px 18px 25px;
+          background:#10001bf2; border-right:1px solid #9d36d5;
+          transform:translateX(-105%); transition:.3s;
+          backdrop-filter:blur(15px);
+        }
+        .sidebar.open { transform:translateX(0); }
+        .navbtn {
+          display:block; width:100%; text-align:left;
+          padding:14px; margin:8px 0; border:1px solid #542078;
+          border-radius:10px; background:#210b32; color:white;
+          cursor:pointer; font-size:14px;
+        }
+        .navbtn:hover, .navbtn.active { background:#7020a0; }
+        .content { max-width:950px; margin:auto; }
+        .welcome {
+          padding:28px; border:1px solid #a83cff;
+          border-radius:18px; background:#10001bdc;
+          box-shadow:0 0 22px #6d1ba4;
+          margin-bottom:20px;
+        }
+        .welcome h1 { font-size:28px; }
+        .grid {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+          gap:14px; margin-top:18px;
+        }
+        .tile {
+          padding:20px; background:#160524eF;
+          border:1px solid #7331a0; border-radius:15px;
+          text-align:left; min-height:110px;
+        }
+        .tile h3 { color:#e7baff; margin-top:0; }
+        .tile p { line-height:1.5; }
+        .page { display:none; animation:appear .3s ease; }
+        .page.active { display:block; }
+        .action {
+          padding:11px 16px; border:0; border-radius:9px;
+          background:linear-gradient(90deg,#6900b8,#bd36ff);
+          color:white; font-weight:bold; cursor:pointer;
+        }
+        .muted { color:#c9a8dc; font-size:12px; }
+        .settings-row {
+          display:flex; align-items:center; justify-content:space-between;
+          gap:15px; padding:14px 0; border-bottom:1px solid #542078;
+        }
+        body.soft .welcome, body.soft .tile { box-shadow:none; }
+        @keyframes appear {
+          from { opacity:0; transform:translateY(8px); }
+          to { opacity:1; transform:translateY(0); }
+        }
+        @media(max-width:600px) {
+          .app { padding:18px; padding-left:18px; padding-top:85px; }
+          .brand { font-size:23px; }
+          .welcome { padding:20px; }
+        }
+      </style>
+    </head>
+    <body>
+      <button class="dot" onclick="menu()" aria-label="Abrir menu">☰</button>
+
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">ZELDRYS</div>
+        <p class="muted">MENU PRINCIPAL</p>
+        <button class="navbtn active" onclick="showPage('inicio',this)">⌂ Início</button>
+        <button class="navbtn" onclick="showPage('ferramentas',this)">⚙ Ferramentas</button>
+        <button class="navbtn" onclick="showPage('config',this)">◉ Configurações</button>
+        <button class="navbtn" onclick="showPage('seguranca',this)">♢ Segurança</button>
+        <a href="/sair"><button class="navbtn">↪ Sair da conta</button></a>
+      </aside>
+
+      <main class="app">
+        <header class="topbar">
+          <div class="brand">ZELDRYS<small>CONTROL CENTER</small></div>
+          <span class="muted">PAINEL 919</span>
+        </header>
+
+        <div class="content">
+          <section class="page active" id="inicio">
+            <div class="welcome">
+              <p>PAINEL DE CONTROLE</p>
+              <h1>Bem-vindo ao ZELDRYS</h1>
+              <p>Seu espaço de controle está pronto.</p>
+              <button class="action" onclick="showPage('ferramentas')">Explorar ferramentas</button>
+            </div>
+            <div class="grid">
+              <div class="tile"><h3>⌂ Início</h3><p>Visão geral do seu painel.</p></div>
+              <div class="tile"><h3>⚙ Ferramentas</h3><p>Acesse a área de ferramentas.</p></div>
+              <div class="tile"><h3>◉ Configurações</h3><p>Personalize a aparência.</p></div>
+            </div>
+          </section>
+
+          <section class="page" id="ferramentas">
+            <div class="welcome">
+              <h1>Ferramentas</h1>
+              <p>Área para as funções do ZELDRYS.</p>
+            </div>
+            <div class="grid">
+              <div class="tile"><h3>Central de ferramentas</h3><p>Espaço reservado para novas funções.</p></div>
+              <div class="tile"><h3>Gerenciamento</h3><p>Novos recursos poderão ser adicionados aqui.</p></div>
+              <div class="tile"><h3>Utilidades</h3><p>Área preparada para futuras ferramentas.</p></div>
+            </div>
+          </section>
+
+          <section class="page" id="config">
+            <div class="welcome">
+              <h1>Configurações</h1>
+              <p>Personalize a aparência do painel.</p>
+              <div class="settings-row">
+                <span>Reduzir efeitos de brilho</span>
+                <button class="action" onclick="document.body.classList.toggle('soft')">Alternar</button>
+              </div>
+              <div class="settings-row">
+                <span>Fechar menu lateral</span>
+                <button class="action" onclick="menu()">Fechar</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="seguranca">
+            <div class="welcome">
+              <h1>Segurança</h1>
+              <p>Área de informações sobre seu acesso.</p>
+              <div class="tile">
+                <h3>Autenticação</h3>
+                <p class="success">Sessão autenticada.</p>
+                <p class="muted">Seu acesso foi validado pelo sistema de login e token.</p>
+              </div>
+              <p><a href="/sair">Encerrar sessão</a></p>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <script>
+        function menu() {
+          document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function showPage(id, btn) {
+          document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+          document.getElementById(id).classList.add('active');
+          document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('active'));
+          if (btn) btn.classList.add('active');
+          document.getElementById('sidebar').classList.remove('open');
+        }
+      </script>
+    </body>
+    </html>
+    """)
+
 
 @app.route("/", methods=["GET", "POST"])
 def login():
