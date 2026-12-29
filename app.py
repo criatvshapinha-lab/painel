@@ -332,6 +332,7 @@ button,.btn{cursor:pointer}
 </main>
 
 <script>
+alert('JavaScript carregou!');
 const nomes={
 inicio:'Início',perfil:'Meu perfil',notificacoes:'Notificações',
 atividades:'Atividades',ia:'ZELDRYS AI',historico:'Histórico da IA',
