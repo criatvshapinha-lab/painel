@@ -179,34 +179,187 @@ def fundo():
 @app.route("/", methods=["GET", "POST"])
 def login():
     erro = ""
+    sucesso = request.args.get("entrada") == "ok"
+
     if request.method == "POST":
         nome = request.form.get("usuario", "").strip()
         senha = request.form.get("senha", "")
+
         with conectar() as con:
             user = con.execute(
                 "SELECT * FROM usuarios WHERE usuario=? COLLATE NOCASE",
                 (nome,)
             ).fetchone()
+
         if user and user["ativo"] and check_password_hash(user["senha_hash"], senha):
             session.clear()
             session["usuario_id"] = user["id"]
             registrar_atividade(user["id"], "Entrou na conta")
-            return redirect(url_for("painel"))
+            return redirect(url_for("login", entrada="ok"))
+
         erro = "Usuário ou senha incorretos, ou conta bloqueada."
+
+    if sucesso:
+        return render_template_string("""
+        <!doctype html>
+        <html lang="pt-br">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>ZELDRYS SECURITY</title>
+        """ + ESTILO + """
+        <style>
+        body {background:#050505;color:white;display:grid;place-items:center;min-height:100vh}
+        .success {text-align:center;padding:40px;animation:brilho 1s infinite alternate}
+        @keyframes brilho {
+          from {text-shadow:0 0 5px white;transform:scale(1)}
+          to {text-shadow:0 0 35px white;transform:scale(1.04)}
+        }
+        </style>
+        </head>
+        <body>
+        <div class="success">
+          <h1>ZELDRYS</h1>
+          <h2>ACESSO AUTORIZADO</h2>
+          <p>Bem-vindo de volta.</p>
+        </div>
+        <script>
+        try {
+          const a = new AudioContext();
+          a.resume().then(() => {
+            const o=a.createOscillator(), g=a.createGain();
+            o.connect(g);g.connect(a.destination);
+            o.frequency.value=880;
+            g.gain.setValueAtTime(0.08,a.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.5);
+            o.start();o.stop(a.currentTime+0.5);
+          });
+        } catch(e) {}
+        setTimeout(()=>location.href="{{ url_for('painel') }}",950);
+        </script>
+        </body>
+        </html>
+        """)
+
     return render_template_string("""
-    <!doctype html><html lang="pt-br"><head><meta charset="utf-8">
+    <!doctype html>
+    <html lang="pt-br">
+    <head>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>ZELDRYS SECURITY — Entrar</title>""" + ESTILO + """</head><body>
-    <div class="card"><h1>ZELDRYS</h1><p>SECURITY PLATFORM</p>
-    <form method="POST">
-      <input name="usuario" autocomplete="username" placeholder="Usuário" required>
-      <input name="senha" type="password" autocomplete="current-password" placeholder="Senha" required>
-      <button class="full">ENTRAR</button>
-    </form>
-    <p class="error">{{ erro }}</p>
-    <p>Não tem conta? <a href="{{ url_for('cadastro') }}">Criar conta</a></p>
-    <p><a href="{{ url_for('admin_login') }}">Acesso administrativo</a></p>
-    </div></body></html>""", erro=erro)
+    <title>ZELDRYS SECURITY — Entrar</title>
+    """ + ESTILO + """
+    <style>
+    body.login-page {
+      background:#050505 url('/fundo') center/cover fixed no-repeat;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      position:relative;
+    }
+    body.login-page:before {
+      content:"";position:fixed;inset:0;
+      background:rgba(0,0,0,.62);z-index:0;
+    }
+    #particulas {
+      position:fixed;inset:0;width:100%;height:100%;
+      pointer-events:none;z-index:1;
+    }
+    .login-card {
+      position:relative;z-index:2;
+      width:min(90%,390px);
+      padding:30px;
+      border:1px solid #777;
+      border-radius:18px;
+      background:rgba(0,0,0,.78);
+      box-shadow:0 0 30px #000;
+      backdrop-filter:blur(9px);
+      text-align:center;
+    }
+    .login-card h1 {letter-spacing:7px;color:white}
+    .login-card input {
+      width:100%;box-sizing:border-box;margin:9px 0;
+      padding:14px;background:#111;color:white;
+      border:1px solid #555;border-radius:9px;
+    }
+    .login-card button {
+      width:100%;padding:14px;margin-top:12px;
+      background:white;color:black;border:0;
+      border-radius:9px;font-weight:bold;
+    }
+    .login-card a {color:#ddd}
+    .error {color:#ff5555}
+    .shake {animation:shake .35s}
+    @keyframes shake {
+      0%,100%{transform:translateX(0)}
+      20%,60%{transform:translateX(-9px)}
+      40%,80%{transform:translateX(9px)}
+    }
+    .danger {border-color:#f33!important;box-shadow:0 0 25px #f22!important}
+    @media(prefers-reduced-motion:reduce) {
+      #particulas {display:none}
+    }
+    </style>
+    </head>
+    <body class="login-page">
+    <canvas id="particulas"></canvas>
+    <div class="login-card {{ 'shake danger' if erro else '' }}">
+      <h1>ZELDRYS</h1>
+      <p>SECURITY PLATFORM</p>
+      <form method="POST">
+        <input name="usuario" autocomplete="username" placeholder="Usuário" required>
+        <input name="senha" type="password" autocomplete="current-password" placeholder="Senha" required>
+        <button type="submit">ENTRAR</button>
+      </form>
+      <p class="error">{{ erro }}</p>
+      <p>Não tem conta? <a href="{{ url_for('cadastro') }}">Criar conta</a></p>
+      <p><a href="{{ url_for('admin_login') }}">Acesso administrativo</a></p>
+    </div>
+    <script>
+    const canvas=document.getElementById("particulas");
+    const ctx=canvas.getContext("2d");
+    let w,h,p=[];
+    function tamanho(){
+      w=canvas.width=innerWidth;
+      h=canvas.height=innerHeight;
+      p=Array.from({length:65},()=>({
+        x:Math.random()*w,y:Math.random()*h,
+        r:Math.random()*2+0.5,
+        v:Math.random()*0.5+0.15
+      }));
+    }
+    function animar(){
+      ctx.clearRect(0,0,w,h);
+      p.forEach(a=>{
+        a.y-=a.v;
+        if(a.y<0){a.y=h;a.x=Math.random()*w}
+        ctx.beginPath();
+        ctx.arc(a.x,a.y,a.r,0,Math.PI*2);
+        ctx.fillStyle="rgba(210,210,210,.65)";
+        ctx.fill();
+      });
+      requestAnimationFrame(animar);
+    }
+    tamanho();animar();
+    addEventListener("resize",tamanho);
+
+    {% if erro %}
+    try {
+      const a=new AudioContext();
+      a.resume().then(()=>{
+        const o=a.createOscillator(),g=a.createGain();
+        o.connect(g);g.connect(a.destination);
+        o.frequency.value=180;
+        g.gain.value=.08;
+        o.start();o.stop(a.currentTime+.22);
+      });
+    } catch(e) {}
+    {% endif %}
+    </script>
+    </body>
+    </html>
+    """, erro=erro)
 
 @app.route("/cadastro", methods=["GET", "POST"])
 def cadastro():
