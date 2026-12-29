@@ -330,7 +330,11 @@ button,.btn{cursor:pointer}
 
 <footer class="small" style="text-align:center;margin-top:35px">ZELDRYS SYSTEM © 2026</footer>
 </main>
-<script>alert('TESTE OK');</script>
+<script>
+window.onerror = function(msg, arquivo, linha, coluna){
+ alert('ERRO JS: ' + msg + ' | Linha: ' + linha);
+};
+</script>
 <script>
 alert('JavaScript carregou!');
 const nomes={
