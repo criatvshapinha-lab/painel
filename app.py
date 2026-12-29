@@ -636,10 +636,9 @@ def api_ia():
     if not isinstance(mensagens, list) or not mensagens:
         return jsonify({"erro": "Digite uma mensagem."}), 400
 
-    mensagens = mensagens[-10:]
     entrada = []
 
-    for msg in mensagens:
+    for msg in mensagens[-10:]:
         if not isinstance(msg, dict):
             continue
 
@@ -666,30 +665,28 @@ def api_ia():
     try:
         cliente = Groq(api_key=chave)
 
-     resposta = cliente.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[
-        {
-            "role": "system",
-            "content": (
-                "Você é a ZELDRYS AI, uma ferramenta do painel ZELDRYS. "
-                "Ajude com programação, tecnologia, estudos e assuntos gerais. "
-                "Responda em português quando apropriado."
-            )
-        },
-        *entrada
-    ],
-    max_completion_tokens=700
-)
-
-return jsonify({
-    "resposta": resposta.choices[0].message.content
-})
+        resposta = cliente.chat.completions.create(
+            model="openai/gpt-oss-20b",
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Você é a ZELDRYS AI, uma ferramenta do painel ZELDRYS. "
+                        "Ajude com programação, tecnologia, estudos e assuntos gerais. "
+                        "Responda em português quando apropriado."
+                    )
+                },
+                *entrada
+            ],
+            max_completion_tokens=700
         )
 
-        return jsonify({"resposta": resposta.output_text})
+        return jsonify({
+            "resposta": resposta.choices[0].message.content
+        })
 
     except Exception:
         app.logger.exception("Erro na ZELDRYS AI")
-        return jsonify({"erro": "Erro ao consultar a inteligência artificial."}), 500
-
+        return jsonify({
+            "erro": "Erro ao consultar a inteligência artificial."
+        }), 500
