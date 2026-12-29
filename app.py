@@ -101,7 +101,6 @@ a { color:#dcb0ff; }
 """
 
 
-
 @app.route("/painel")
 def painel():
     if not session.get("logado"):
@@ -112,637 +111,331 @@ def painel():
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZELDRYS | Painel</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZELDRYS</title>
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    background: #080808;
-    color: #f5f5f5;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
-}
-
-.layout {
-    display: flex;
-    min-height: 100vh;
-}
-
-.sidebar {
-    width: 245px;
-    background: #101010;
-    border-right: 1px solid #292929;
-    padding: 25px 16px;
-    position: fixed;
-    height: 100vh;
-    z-index: 10;
-    transition: .3s;
-}
-
-.logo {
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 4px;
-    padding: 10px;
-    margin-bottom: 35px;
-}
-
-.logo span {
-    color: #888;
-}
-
-.menu-title {
-    color: #666;
-    font-size: 10px;
-    letter-spacing: 2px;
-    margin: 22px 10px 12px;
-}
-
-.menu-btn {
-    width: 100%;
-    padding: 13px;
-    margin: 4px 0;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    color: #aaa;
-    text-align: left;
-    cursor: pointer;
-    font-size: 14px;
-    transition: .25s;
-}
-
-.menu-btn:hover,
-.menu-btn.active {
-    color: white;
-    background: #202020;
-    border-color: #444;
-    transform: translateX(3px);
-}
-
-.main {
-    width: calc(100% - 245px);
-    margin-left: 245px;
-    padding: 30px;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 35px;
-    gap: 15px;
-}
-
-.topbar h2 {
-    font-size: 20px;
-}
-
-.profile {
-    background: #171717;
-    border: 1px solid #333;
-    padding: 10px 15px;
-    border-radius: 30px;
-    color: #ddd;
-    font-size: 13px;
-}
-
-.page {
-    display: none;
-    animation: aparecer .35s ease;
-}
-
-.page.active {
-    display: block;
-}
-
-@keyframes aparecer {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.hero {
-    padding: 35px;
-    border-radius: 16px;
-    border: 1px solid #383838;
-    background:
-    linear-gradient(90deg, rgba(0,0,0,.95), rgba(0,0,0,.65)),
-    url('/fundo') center/cover;
-    min-height: 220px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.hero h1 {
-    font-size: 35px;
-    letter-spacing: 3px;
-    margin-bottom: 12px;
-}
-
-.hero p {
-    color: #aaa;
-    line-height: 1.6;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 17px;
-    margin-top: 25px;
-}
-
-.card {
-    background: #141414;
-    border: 1px solid #303030;
-    padding: 23px;
-    border-radius: 13px;
-    transition: .25s;
-}
-
-.card:hover {
-    border-color: #888;
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px #000;
-}
-
-.card .symbol {
-    font-size: 25px;
-    margin-bottom: 17px;
-}
-
-.card h3 {
-    font-size: 16px;
-    margin-bottom: 9px;
-}
-
-.card p {
-    color: #888;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.section-title {
-    font-size: 25px;
-    margin-bottom: 10px;
-}
-
-.subtitle {
-    color: #888;
-    margin-bottom: 25px;
-    font-size: 14px;
-}
-
-.action {
-    background: white;
-    color: black;
-    border: 0;
-    padding: 11px 17px;
-    border-radius: 7px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 16px;
-}
-
-.action:hover {
-    background: #ccc;
-}
-
-.dark-action {
-    background: #222;
-    color: white;
-    border: 1px solid #444;
-    padding: 11px 16px;
-    border-radius: 7px;
-    cursor: pointer;
-}
-
-.input {
-    width: 100%;
-    background: #090909;
-    color: white;
-    border: 1px solid #383838;
-    padding: 13px;
-    border-radius: 8px;
-    margin-top: 10px;
-    outline: none;
-}
-
-.input:focus {
-    border-color: #aaa;
-}
-
-.chat-box {
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 12px;
-    padding: 17px;
-    min-height: 280px;
-    max-height: 430px;
-    overflow-y: auto;
-    margin-bottom: 15px;
-}
-
-.msg {
-    padding: 13px;
-    margin: 10px 0;
-    border-radius: 9px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.msg.user {
-    background: #252525;
-    margin-left: 25px;
-}
-
-.msg.bot {
-    background: #181818;
-    border: 1px solid #333;
-    margin-right: 25px;
-}
-
-.chat-form {
-    display: flex;
-    gap: 9px;
-}
-
-.chat-form .input {
-    margin: 0;
-}
-
-.status {
-    color: #999;
-    font-size: 12px;
-    margin-top: 12px;
-}
-
-.setting {
-    background: #141414;
-    border: 1px solid #333;
-    border-radius: 10px;
-    padding: 18px;
-    margin: 12px 0;
-}
-
-.mobile-menu {
-    display: none;
-    background: #222;
-    border: 1px solid #444;
-    color: white;
-    padding: 9px 13px;
-    border-radius: 7px;
-}
-
-.footer {
-    color: #555;
-    font-size: 11px;
-    margin-top: 40px;
-    text-align: center;
-}
-
-@media(max-width: 750px) {
-    .sidebar {
-        transform: translateX(-100%);
-    }
-
-    .sidebar.open {
-        transform: translateX(0);
-        box-shadow: 10px 0 40px #000;
-    }
-
-    .main {
-        width: 100%;
-        margin-left: 0;
-        padding: 18px;
-    }
-
-    .mobile-menu {
-        display: block;
-    }
-
-    .hero {
-        padding: 23px;
-        min-height: 190px;
-    }
-
-    .hero h1 {
-        font-size: 25px;
-    }
-
-    .topbar {
-        margin-bottom: 25px;
-    }
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090909;color:#eee;font-family:Arial,sans-serif}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:235px;background:#111;border-right:1px solid #333;padding:24px 14px;overflow:auto;z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:4px;margin:10px 8px 35px}
+.logo span{color:#777}
+.group{font-size:10px;letter-spacing:2px;color:#666;margin:22px 10px 9px}
+.nav{display:block;width:100%;padding:13px 12px;margin:4px 0;border:1px solid transparent;border-radius:8px;background:none;color:#aaa;text-align:left;cursor:pointer;font-size:14px}
+.nav:hover,.nav.active{background:#242424;color:white;border-color:#444}
+.main{margin-left:235px;padding:28px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.profile{border:1px solid #333;background:#171717;border-radius:30px;padding:10px 14px;font-size:13px}
+.page{display:none;animation:show .25s}
+.page.active{display:block}
+@keyframes show{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:27px;margin-bottom:9px}
+.sub{color:#888;margin-bottom:25px;font-size:14px}
+.hero{padding:35px;border:1px solid #444;border-radius:14px;background:linear-gradient(90deg,#080808ed,#080808a0),url('/fundo') center/cover;min-height:210px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:36px;letter-spacing:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-top:22px}
+.card,.panel{background:#141414;border:1px solid #303030;border-radius:12px;padding:20px}
+.card{cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:#999}
+.card .symbol{font-size:24px;margin-bottom:15px}
+.card h3{font-size:15px;margin-bottom:9px}
+.card p,.muted{color:#888;font-size:13px;line-height:1.6}
+button,.btn{cursor:pointer}
+.action{background:#eee;color:#111;border:0;border-radius:7px;padding:11px 15px;font-weight:bold;margin-top:12px}
+.secondary{background:#242424;color:white;border:1px solid #444;border-radius:7px;padding:10px 14px;margin-top:10px}
+.field{width:100%;background:#080808;color:white;border:1px solid #444;border-radius:7px;padding:13px;margin:9px 0;outline:none}
+.field:focus{border-color:#aaa}
+.row{display:flex;gap:8px;align-items:center}
+.row .field{flex:1}
+.chat{height:340px;overflow:auto;background:#0d0d0d;border:1px solid #333;border-radius:10px;padding:13px;margin-bottom:12px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:9px 0;border-radius:8px;line-height:1.5}
+.user{background:#292929;margin-left:20px}
+.bot{background:#191919;border:1px solid #333;margin-right:20px}
+.avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:15px}
+.avatar{border:1px solid #444;border-radius:10px;padding:10px;text-align:center;background:#171717;cursor:pointer}
+.avatar img{width:75px;height:75px;object-fit:cover;border-radius:50%;display:block;margin:auto auto 8px}
+.avatar.selected{border-color:white}
+.small{font-size:12px;color:#888}
+#clock{font-size:30px;margin-top:10px}
+.mobile{display:none;background:#222;color:white;border:1px solid #444;padding:9px;border-radius:7px}
+@media(max-width:750px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0);box-shadow:10px 0 30px #000}
+.main{margin-left:0;padding:17px}
+.mobile{display:block}
+.hero{padding:22px}
+.hero h1{font-size:27px}
 }
 </style>
 </head>
-
 <body>
-<div class="layout">
 
 <aside class="sidebar" id="sidebar">
-    <div class="logo">ZELD<span>RYS</span></div>
+<div class="logo">ZELD<span>RYS</span></div>
 
-    <div class="menu-title">PRINCIPAL</div>
-    <button class="menu-btn active" onclick="showPage('inicio',this)">◈ Início</button>
-    <button class="menu-btn" onclick="showPage('ferramentas',this)">⚙ Ferramentas</button>
+<div class="group">PRINCIPAL</div>
+<button class="nav active" onclick="go('inicio',this)">◈ Início</button>
+<button class="nav" onclick="go('perfil',this)">♙ Meu perfil</button>
+<button class="nav" onclick="go('notificacoes',this)">♧ Notificações</button>
+<button class="nav" onclick="go('atividades',this)">▤ Atividades</button>
 
-    <div class="menu-title">INTELIGÊNCIA</div>
-    <button class="menu-btn" onclick="showPage('ia',this)">✧ ZELDRYS AI</button>
+<div class="group">INTELIGÊNCIA</div>
+<button class="nav" onclick="go('ia',this)">✧ ZELDRYS AI</button>
+<button class="nav" onclick="go('historico',this)">▤ Histórico da IA</button>
 
-    <div class="menu-title">SISTEMA</div>
-    <button class="menu-btn" onclick="showPage('personalizacao',this)">◐ Personalização</button>
-    <button class="menu-btn" onclick="showPage('seguranca',this)">⬡ Segurança</button>
-    <button class="menu-btn" onclick="showPage('configuracoes',this)">⚙ Configurações</button>
+<div class="group">FERRAMENTAS</div>
+<button class="nav" onclick="go('calculadora',this)">＋ Calculadora</button>
+<button class="nav" onclick="go('notas',this)">▧ Bloco de notas</button>
+<button class="nav" onclick="go('senhas',this)">⚿ Gerador de senhas</button>
+<button class="nav" onclick="go('conversor',this)">⇄ Conversor</button>
 
-    <div class="menu-title">CONTA</div>
-    <button class="menu-btn" onclick="location.href='/sair'">↪ Sair da conta</button>
+<div class="group">PERSONALIZAÇÃO</div>
+<button class="nav" onclick="go('avatares',this)">◉ Avatares</button>
+<button class="nav" onclick="go('aparencia',this)">◐ Aparência</button>
+
+<div class="group">SEGURANÇA</div>
+<button class="nav" onclick="go('seguranca',this)">⬡ Minha segurança</button>
+
+<div class="group">CONTA</div>
+<button class="nav" onclick="location.href='/sair'">↪ Sair</button>
 </aside>
 
 <main class="main">
-
-    <header class="topbar">
-        <div style="display:flex;align-items:center;gap:13px">
-            <button class="mobile-menu" onclick="toggleMenu()">☰</button>
-            <h2 id="pageTitle">Início</h2>
-        </div>
-        <div class="profile">● {{ session.get('usuario', 'Membro') }}</div>
-    </header>
-
-    <section class="page active" id="inicio">
-        <div class="hero">
-            <h1>ZELDRYS</h1>
-            <p>O seu espaço. O seu controle. O seu domínio.</p>
-            <p style="margin-top:10px">Bem-vindo ao seu painel.</p>
-        </div>
-
-        <div class="cards">
-            <div class="card">
-                <div class="symbol">◈</div>
-                <h3>Painel principal</h3>
-                <p>Central de controle do ZELDRYS.</p>
-            </div>
-
-            <div class="card">
-                <div class="symbol">✧</div>
-                <h3>Inteligência artificial</h3>
-                <p>Converse com a ZELDRYS AI.</p>
-                <button class="action" onclick="showPage('ia')">Abrir IA</button>
-            </div>
-
-            <div class="card">
-                <div class="symbol">⚙</div>
-                <h3>Ferramentas</h3>
-                <p>Acesse as ferramentas disponíveis.</p>
-                <button class="dark-action" onclick="showPage('ferramentas')">Acessar</button>
-            </div>
-
-            <div class="card">
-                <div class="symbol">⬡</div>
-                <h3>Segurança</h3>
-                <p>Área de segurança da sua conta.</p>
-                <button class="dark-action" onclick="showPage('seguranca')">Acessar</button>
-            </div>
-        </div>
-
-        <div class="setting" style="margin-top:25px">
-            <h3>HORÁRIO DO SISTEMA</h3>
-            <p id="clock" style="font-size:30px;margin-top:12px">--:--:--</p>
-            <p id="date" class="status"></p>
-        </div>
-    </section>
-
-    <section class="page" id="ferramentas">
-        <h2 class="section-title">Ferramentas</h2>
-        <p class="subtitle">Central de recursos do ZELDRYS.</p>
-
-        <div class="cards">
-            <div class="card">
-                <div class="symbol">✧</div>
-                <h3>ZELDRYS AI</h3>
-                <p>Assistente de inteligência artificial.</p>
-                <button class="action" onclick="showPage('ia')">Abrir ferramenta</button>
-            </div>
-
-            <div class="card">
-                <div class="symbol">◈</div>
-                <h3>Central de controle</h3>
-                <p>Área principal de gerenciamento.</p>
-            </div>
-
-            <div class="card">
-                <div class="symbol">⌘</div>
-                <h3>Utilitários</h3>
-                <p>Espaço reservado para novas ferramentas.</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="page" id="ia">
-        <h2 class="section-title">ZELDRYS AI</h2>
-        <p class="subtitle">Sua inteligência artificial integrada.</p>
-
-        <div class="chat-box" id="chat">
-            <div class="msg bot">Olá! Eu sou a ZELDRYS AI. Como posso ajudar?</div>
-        </div>
-
-        <form class="chat-form" onsubmit="enviarMensagem(event)">
-            <input class="input" id="mensagem" placeholder="Digite sua mensagem..." autocomplete="off">
-            <button class="action" type="submit" style="margin:0">Enviar</button>
-        </form>
-        <p class="status" id="iaStatus">Conecte-se e envie uma mensagem.</p>
-    </section>
-
-    <section class="page" id="personalizacao">
-        <h2 class="section-title">Personalização</h2>
-        <p class="subtitle">Personalize a experiência do seu painel.</p>
-
-        <div class="setting">
-            <h3>Tema visual</h3>
-            <p class="status">Tema atual: Preto e branco.</p>
-            <button class="dark-action" onclick="alert('O tema preto e branco está ativo.')">Tema atual</button>
-        </div>
-
-        <div class="setting">
-            <h3>Imagem de fundo</h3>
-            <p class="status">Imagem de fundo atual do painel.</p>
-            <button class="dark-action" onclick="window.open('/fundo','_blank')">Ver imagem atual</button>
-        </div>
-
-        <div class="setting">
-            <h3>Perfil</h3>
-            <p class="status">Personalização de avatar e perfil poderá ser adicionada.</p>
-        </div>
-    </section>
-
-    <section class="page" id="seguranca">
-        <h2 class="section-title">Segurança</h2>
-        <p class="subtitle">Área de proteção e informações da conta.</p>
-
-        <div class="setting">
-            <h3>● Sessão atual</h3>
-            <p class="status">Você está conectado ao painel.</p>
-        </div>
-
-        <div class="setting">
-            <h3>Proteção de acesso</h3>
-            <p class="status">O acesso continua protegido pelo sistema de login e tokens.</p>
-        </div>
-
-        <div class="setting">
-            <h3>Encerrar sessão</h3>
-            <p class="status">Saia da sua conta neste dispositivo.</p>
-            <button class="dark-action" onclick="location.href='/sair'">Sair da conta</button>
-        </div>
-    </section>
-
-    <section class="page" id="configuracoes">
-        <h2 class="section-title">Configurações</h2>
-        <p class="subtitle">Configurações gerais do painel.</p>
-
-        <div class="setting">
-            <h3>Identidade</h3>
-            <p class="status">ZELDRYS — Painel de controle.</p>
-        </div>
-
-        <div class="setting">
-            <h3>Versão</h3>
-            <p class="status">Interface ZELDRYS — versão inicial.</p>
-        </div>
-    </section>
-
-    <div class="footer">ZELDRYS SYSTEM © 2026</div>
-</main>
+<header class="top">
+<div class="row">
+<button class="mobile" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+<h2 id="titulo">Início</h2>
 </div>
+<div class="profile">● {{ session.get('usuario','Membro') }}</div>
+</header>
+
+<section class="page active" id="inicio">
+<div class="hero">
+<h1>ZELDRYS</h1>
+<p>Seu espaço. Seu controle. Seu domínio.</p>
+<p class="small" style="margin-top:12px">PAINEL DE CONTROLE</p>
+</div>
+<div class="grid">
+<div class="card" onclick="go('ia')"><div class="symbol">✧</div><h3>ZELDRYS AI</h3><p>Inteligência artificial.</p></div>
+<div class="card" onclick="go('calculadora')"><div class="symbol">＋</div><h3>Calculadora</h3><p>Faça seus cálculos.</p></div>
+<div class="card" onclick="go('perfil')"><div class="symbol">♙</div><h3>Meu perfil</h3><p>Suas informações pessoais.</p></div>
+<div class="card" onclick="go('avatares')"><div class="symbol">◉</div><h3>Avatares</h3><p>Escolha sua imagem.</p></div>
+</div>
+<div class="panel" style="margin-top:20px"><h3>HORÁRIO</h3><div id="clock">--:--:--</div><p id="date" class="muted"></p></div>
+</section>
+
+<section class="page" id="perfil">
+<h1>Meu perfil</h1><p class="sub">Sua área pessoal.</p>
+<div class="panel">
+<div id="perfilAvatar" style="font-size:50px">◉</div>
+<h3>{{ session.get('usuario','Membro') }}</h3>
+<p class="muted">Conta conectada ao ZELDRYS.</p>
+<button class="action" onclick="go('avatares')">Escolher avatar</button>
+</div>
+</section>
+
+<section class="page" id="notificacoes">
+<h1>Notificações</h1><p class="sub">Avisos do painel.</p>
+<div class="panel"><p>Nenhuma notificação nova.</p></div>
+</section>
+
+<section class="page" id="atividades">
+<h1>Atividades</h1><p class="sub">Atividades desta sessão.</p>
+<div class="panel" id="activity">Você entrou no painel ZELDRYS.</div>
+</section>
+
+<section class="page" id="ia">
+<h1>ZELDRYS AI</h1><p class="sub">Sua inteligência artificial.</p>
+<div class="chat" id="chat"><div class="msg bot">Olá! Sou a ZELDRYS AI. Como posso ajudar?</div></div>
+<form class="row" onsubmit="enviarIA(event)">
+<input class="field" id="pergunta" placeholder="Digite sua mensagem..." required>
+<button class="action" style="margin:0">Enviar</button>
+</form>
+<p class="small" id="iaStatus"></p>
+</section>
+
+<section class="page" id="historico">
+<h1>Histórico da IA</h1><p class="sub">Conversas desta sessão.</p>
+<div class="panel" id="historicoLista">Suas conversas aparecerão aqui.</div>
+</section>
+
+<section class="page" id="calculadora">
+<h1>Calculadora</h1><p class="sub">Calculadora simples.</p>
+<div class="panel">
+<input class="field" id="calc" placeholder="Ex: 10+5*2">
+<button class="action" onclick="calcular()">Calcular</button>
+<h2 id="resultado" style="margin-top:20px">Resultado: —</h2>
+</div>
+</section>
+
+<section class="page" id="notas">
+<h1>Bloco de notas</h1><p class="sub">Anotações salvas neste navegador.</p>
+<textarea class="field" id="nota" rows="10" placeholder="Escreva suas anotações..."></textarea>
+<button class="action" onclick="salvarNota()">Salvar nota</button>
+<p class="small" id="notaStatus"></p>
+</section>
+
+<section class="page" id="senhas">
+<h1>Gerador de senhas</h1><p class="sub">Gere uma senha aleatória.</p>
+<div class="panel">
+<input class="field" id="senhaGerada" readonly placeholder="Sua senha aparecerá aqui">
+<button class="action" onclick="gerarSenha()">Gerar senha</button>
+<button class="secondary" onclick="copiarSenha()">Copiar</button>
+</div>
+</section>
+
+<section class="page" id="conversor">
+<h1>Conversor</h1><p class="sub">Conversor de temperatura Celsius e Fahrenheit.</p>
+<div class="panel">
+<input class="field" type="number" id="temp" placeholder="Temperatura em Celsius">
+<button class="action" onclick="converter()">Converter para Fahrenheit</button>
+<h3 id="tempResultado" style="margin-top:15px"></h3>
+</div>
+</section>
+
+<section class="page" id="avatares">
+<h1>Avatares</h1><p class="sub">Escolha um avatar de anime ou uma imagem do seu celular.</p>
+<div class="panel">
+<label class="small">Enviar imagem do celular</label>
+<input class="field" type="file" accept="image/*" onchange="imagemPropria(event)">
+<p class="small">A imagem escolhida fica nesta sessão do navegador; ainda não é salva permanentemente na conta.</p>
+</div>
+<div class="avatar-grid" id="avatarGrid">
+<div class="avatar" onclick="escolherAvatar('⚔️')">⚔️<p class="small">Guerreiro</p></div>
+<div class="avatar" onclick="escolherAvatar('👑')">👑<p class="small">Rei</p></div>
+<div class="avatar" onclick="escolherAvatar('🌑')">🌑<p class="small">Sombrio</p></div>
+<div class="avatar" onclick="escolherAvatar('🔥')">🔥<p class="small">Fogo</p></div>
+<div class="avatar" onclick="escolherAvatar('🐉')">🐉<p class="small">Dragão</p></div>
+<div class="avatar" onclick="escolherAvatar('🪽')">🪽<p class="small">Anjo</p></div>
+</div>
+<p id="avatarStatus" class="small" style="margin-top:15px"></p>
+</section>
+
+<section class="page" id="aparencia">
+<h1>Aparência</h1><p class="sub">Personalização visual.</p>
+<div class="panel">
+<h3>Tema</h3><p class="muted">Tema preto e branco ativo.</p>
+<button class="secondary" onclick="document.body.style.background='#090909'">Escuro</button>
+<button class="secondary" onclick="document.body.style.background='#202020'">Cinza</button>
+</div>
+</section>
+
+<section class="page" id="seguranca">
+<h1>Minha segurança</h1><p class="sub">Informações da sessão atual.</p>
+<div class="panel">
+<h3>● Sessão conectada</h3>
+<p class="muted">Seu acesso continua protegido pelo login e sistema de tokens.</p>
+<button class="secondary" onclick="location.href='/sair'">Encerrar sessão</button>
+</div>
+</section>
+
+<footer class="small" style="text-align:center;margin-top:35px">ZELDRYS SYSTEM © 2026</footer>
+</main>
 
 <script>
-function showPage(id, btn) {
-    document.querySelectorAll('.page').forEach(function(page) {
-        page.classList.remove('active');
-    });
+const nomes={
+inicio:'Início',perfil:'Meu perfil',notificacoes:'Notificações',
+atividades:'Atividades',ia:'ZELDRYS AI',historico:'Histórico da IA',
+calculadora:'Calculadora',notas:'Bloco de notas',senhas:'Gerador de senhas',
+conversor:'Conversor',avatares:'Avatares',aparencia:'Aparência',
+seguranca:'Minha segurança'
+};
 
-    const destino = document.getElementById(id);
-    if (destino) destino.classList.add('active');
-
-    document.querySelectorAll('.menu-btn').forEach(function(botao) {
-        botao.classList.remove('active');
-    });
-
-    if (btn) btn.classList.add('active');
-
-    const nomes = {
-        inicio: 'Início',
-        ferramentas: 'Ferramentas',
-        ia: 'ZELDRYS AI',
-        personalizacao: 'Personalização',
-        seguranca: 'Segurança',
-        configuracoes: 'Configurações'
-    };
-
-    document.getElementById('pageTitle').textContent = nomes[id] || 'ZELDRYS';
-
-    document.getElementById('sidebar').classList.remove('open');
+function go(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ else document.querySelectorAll('.nav').forEach(b=>{
+  if(b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+id+"'"))b.classList.add('active');
+ });
+ document.getElementById('titulo').textContent=nomes[id]||id;
+ document.getElementById('sidebar').classList.remove('open');
 }
 
-function toggleMenu() {
-    document.getElementById('sidebar').classList.toggle('open');
+function atualizarHora(){
+ const d=new Date();
+ document.getElementById('clock').textContent=d.toLocaleTimeString('pt-BR');
+ document.getElementById('date').textContent=d.toLocaleDateString('pt-BR',{dateStyle:'full'});
+}
+atualizarHora();setInterval(atualizarHora,1000);
+
+function calcular(){
+ const s=document.getElementById('calc').value;
+ if(!/^[0-9+*/().\s-]+$/.test(s)){document.getElementById('resultado').textContent='Expressão inválida';return;}
+ try{
+  const resultado=Function('"use strict";return ('+s+')')();
+  document.getElementById('resultado').textContent='Resultado: '+(Number.isFinite(resultado)?resultado:'Inválido');
+ }catch(e){document.getElementById('resultado').textContent='Expressão inválida';}
 }
 
-function atualizarRelogio() {
-    const agora = new Date();
+function salvarNota(){
+ localStorage.setItem('zeldrys_nota',document.getElementById('nota').value);
+ document.getElementById('notaStatus').textContent='Nota salva neste navegador.';
+}
+document.getElementById('nota').value=localStorage.getItem('zeldrys_nota')||'';
 
-    document.getElementById('clock').textContent =
-        agora.toLocaleTimeString('pt-BR');
-
-    document.getElementById('date').textContent =
-        agora.toLocaleDateString('pt-BR', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        });
+function gerarSenha(){
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+ let s='';
+ const bytes=new Uint32Array(20);crypto.getRandomValues(bytes);
+ bytes.forEach(b=>s+=chars[b%chars.length]);
+ document.getElementById('senhaGerada').value=s;
+}
+function copiarSenha(){
+ const s=document.getElementById('senhaGerada').value;
+ if(s)navigator.clipboard.writeText(s).then(()=>alert('Senha copiada.'));
+}
+function converter(){
+ const c=Number(document.getElementById('temp').value);
+ document.getElementById('tempResultado').textContent=Number.isFinite(c)?((c*9/5)+32).toFixed(2)+' °F':'Digite uma temperatura válida.';
 }
 
-atualizarRelogio();
-setInterval(atualizarRelogio, 1000);
-
-let mensagensIA = [];
-
-function adicionarMensagem(texto, tipo) {
-    const chat = document.getElementById('chat');
-    const mensagem = document.createElement('div');
-
-    mensagem.className = 'msg ' + tipo;
-    mensagem.textContent = texto;
-
-    chat.appendChild(mensagem);
-    chat.scrollTop = chat.scrollHeight;
-
-    return mensagem;
+function escolherAvatar(avatar){
+ document.getElementById('perfilAvatar').textContent=avatar;
+ document.getElementById('avatarStatus').textContent='Avatar escolhido nesta sessão.';
+}
+function imagemPropria(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Escolha uma imagem.');return;}
+ const url=URL.createObjectURL(file);
+ document.getElementById('perfilAvatar').innerHTML='';
+ const img=document.createElement('img');
+ img.src=url;img.style.width='85px';img.style.height='85px';img.style.borderRadius='50%';
+ document.getElementById('perfilAvatar').appendChild(img);
+ document.getElementById('avatarStatus').textContent='Imagem carregada nesta sessão.';
 }
 
-async function enviarMensagem(event) {
-    event.preventDefault();
-
-    const campo = document.getElementById('mensagem');
-    const status = document.getElementById('iaStatus');
-    const texto = campo.value.trim();
-
-    if (!texto) return;
-
-    campo.value = '';
-    adicionarMensagem(texto, 'user');
-
-    mensagensIA.push({
-        role: 'user',
-        content: texto
-    });
-
-    status.textContent = 'ZELDRYS AI está pensando...';
-
-    try {
-        const resposta = await fetch('/api/ia', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                mensagens: mensagensIA.slice(-10)
-            })
-        });
-
-        const dados = await resposta.json();
-
-        if (!resposta.ok) {
-            throw new Error(dados.erro || 'Não foi possível consultar a IA.');
-        }
-
-        const textoResposta = dados.resposta || 'Não recebi uma resposta.';
-
-        adicionarMensagem(textoResposta, 'bot');
-
-        mensagensIA.push({
-            role: 'assistant',
-            content: textoResposta
-        });
-
-        status.textContent = 'ZELDRYS AI conectada.';
-    } catch (erro) {
-        adicionarMensagem('Erro: ' + erro.message, 'bot');
-        status.textContent = 'Não foi possível conectar à IA.';
-    }
+let mensagens=[];
+function addMsg(t,tipo){
+ const d=document.createElement('div');d.className='msg '+tipo;d.textContent=t;
+ document.getElementById('chat').appendChild(d);
+ document.getElementById('chat').scrollTop=999999;
+}
+async function enviarIA(e){
+ e.preventDefault();
+ const campo=document.getElementById('pergunta');
+ const texto=campo.value.trim();if(!texto)return;
+ campo.value='';addMsg(texto,'user');
+ mensagens.push({role:'user',content:texto});
+ document.getElementById('iaStatus').textContent='A IA está pensando...';
+ try{
+  const r=await fetch('/api/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensagens:mensagens.slice(-10)})});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.erro||'Erro ao consultar IA');
+  const resposta=d.resposta||'Sem resposta.';
+  addMsg(resposta,'bot');mensagens.push({role:'assistant',content:resposta});
+  document.getElementById('historicoLista').textContent=mensagens.map(m=>(m.role==='user'?'Você: ':'IA: ')+m.content).join('\n\n');
+  document.getElementById('iaStatus').textContent='Conectada.';
+ }catch(err){
+  addMsg(err.message,'bot');document.getElementById('iaStatus').textContent='Falha na conexão.';
+ }
 }
 </script>
 </body>
 </html>
 """)
+
 
 
 @app.route("/", methods=["GET", "POST"])
