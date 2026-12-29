@@ -173,7 +173,7 @@ button,.btn{cursor:pointer}
 <div class="logo">ZELD<span>RYS</span></div>
 
 <div class="group">PRINCIPAL</div>
-<button class="nav active" onclick="go('inicio',this)">◈ Início</button>
+<button class="nav active" onclick="alert('O painel está respondendo!')">◈ Início</button>
 <button class="nav" onclick="go('perfil',this)">♙ Meu perfil</button>
 <button class="nav" onclick="go('notificacoes',this)">♧ Notificações</button>
 <button class="nav" onclick="go('atividades',this)">▤ Atividades</button>
