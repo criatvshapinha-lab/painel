@@ -341,15 +341,38 @@ seguranca:'Minha segurança'
 };
 
 function go(id,btn){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
- if(btn)btn.classList.add('active');
- else document.querySelectorAll('.nav').forEach(b=>{
-  if(b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+id+"'"))b.classList.add('active');
+ const pagina = document.getElementById(id);
+
+ if(!pagina){
+  console.error('Página não encontrada:',id);
+  return;
+ }
+
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
  });
- document.getElementById('titulo').textContent=nomes[id]||id;
- document.getElementById('sidebar').classList.remove('open');
+
+ pagina.classList.add('active');
+
+ document.querySelectorAll('.nav').forEach(b=>{
+  b.classList.remove('active');
+ });
+
+ if(btn){
+  btn.classList.add('active');
+ }else{
+  document.querySelectorAll('.nav').forEach(b=>{
+   if(b.getAttribute('onclick')?.includes("'"+id+"'")){
+    b.classList.add('active');
+   }
+  });
+ }
+
+ const titulo = document.getElementById('titulo');
+ if(titulo) titulo.textContent = nomes[id] || id;
+
+ const sidebar = document.getElementById('sidebar');
+ if(sidebar) sidebar.classList.remove('open');
 }
 
 function atualizarHora(){
