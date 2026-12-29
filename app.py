@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from flask import Flask, request, redirect, session, url_for, render_template_string, send_from_directory, jsonify
-from openai import OpenAI
+from groq import Groq
 app = Flask(__name__)
 @app.route("/fundo")
 def fundo():
