@@ -625,7 +625,7 @@ def api_ia():
     if not session.get("logado"):
         return jsonify({"erro": "Faça login novamente."}), 401
 
-    chave = os.environ.get("OPENAI_API_KEY")
+    chave = os.environ.get("GROQ_API_KEY")
 
     if not chave:
         return jsonify({"erro": "IA não configurada no servidor."}), 500
