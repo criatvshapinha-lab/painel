@@ -464,5 +464,66 @@ def admin():
 def admin_sair():
     session.pop("admin", None)
     return redirect(url_for("admin_login"))
+@app.route("/api/ia", methods=["POST"])
+def api_ia():
+    if not session.get("logado"):
+        return jsonify({"erro": "Faça login novamente."}), 401
 
+    chave = os.environ.get("OPENAI_API_KEY")
+
+    if not chave:
+        return jsonify({"erro": "IA não configurada no servidor."}), 500
+
+    dados = request.get_json(silent=True) or {}
+    mensagens = dados.get("mensagens", [])
+
+    if not isinstance(mensagens, list) or not mensagens:
+        return jsonify({"erro": "Digite uma mensagem."}), 400
+
+    mensagens = mensagens[-10:]
+    entrada = []
+
+    for msg in mensagens:
+        if not isinstance(msg, dict):
+            continue
+
+        papel = msg.get("role")
+        conteudo = msg.get("content")
+
+        if papel not in ("user", "assistant"):
+            continue
+
+        if not isinstance(conteudo, str) or not conteudo.strip():
+            continue
+
+        if len(conteudo) > 4000:
+            return jsonify({"erro": "Mensagem muito longa."}), 400
+
+        entrada.append({
+            "role": papel,
+            "content": conteudo.strip()
+        })
+
+    if not entrada or entrada[-1]["role"] != "user":
+        return jsonify({"erro": "Mensagem inválida."}), 400
+
+    try:
+        cliente = OpenAI(api_key=chave)
+
+        resposta = cliente.responses.create(
+            model="gpt-6.3-astra",
+            instructions=(
+                "Você é a ZELDRYS AI, uma ferramenta do painel ZELDRYS. "
+                "Ajude com programação, tecnologia, estudos e assuntos gerais. "
+                "Responda em português quando apropriado."
+            ),
+            input=entrada,
+            max_output_tokens=700
+        )
+
+        return jsonify({"resposta": resposta.output_text})
+
+    except Exception:
+        app.logger.exception("Erro na ZELDRYS AI")
+        return jsonify({"erro": "Erro ao consultar a inteligência artificial."}), 500
 
