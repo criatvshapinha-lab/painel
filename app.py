@@ -6,8 +6,8 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, request, redirect, session, url_for, render_template_string, send_from_directory
-
+from flask import Flask, request, redirect, session, url_for, render_template_string, send_from_directory, jsonify
+from openai import OpenAI
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "troque-esta-chave-no-render")
 
