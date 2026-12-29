@@ -390,8 +390,7 @@ atualizarHora();setInterval(atualizarHora,1000);
 
 function calcular(){
  const s=document.getElementById('calc').value;
- if(!/^[0-9+*/().\s-]+$/.test(s)){document.getElementById('resultado').textContent='Expressão inválida';return;}
- try{
+ if(!/^[0-9+*\/().\s-]+$/.test(s)){document.getElementById('resultado').textContent='Expressão inválida';return;}
   const resultado=Function('"use strict";return ('+s+')')();
   document.getElementById('resultado').textContent='Resultado: '+(Number.isFinite(resultado)?resultado:'Inválido');
  }catch(e){document.getElementById('resultado').textContent='Expressão inválida';}
