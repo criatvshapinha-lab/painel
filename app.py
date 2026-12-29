@@ -9,6 +9,9 @@ from pathlib import Path
 from flask import Flask, request, redirect, session, url_for, render_template_string, send_from_directory, jsonify
 from openai import OpenAI
 app = Flask(__name__)
+@app.route("/fundo")
+def fundo():
+    return send_from_directory(".", IMAGEM)
 app.secret_key = os.environ.get("SECRET_KEY", "troque-esta-chave-no-render")
 
 IMAGEM = "6549A8A8-0934-4D66-B289-2C8C342C0BAE.png"
