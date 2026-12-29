@@ -363,7 +363,8 @@ function go(id,btn){
   btn.classList.add('active');
  }else{
   document.querySelectorAll('.nav').forEach(b=>{
-   if(b.getAttribute('onclick')?.includes("'"+id+"'")){
+   const acao = b.getAttribute('onclick') || '';
+if(acao.includes("'"+id+"'")){
     b.classList.add('active');
    }
   });
