@@ -224,18 +224,57 @@ def painel():
             </div>
           </section>
 
-          <section class="page" id="ferramentas">
-            <div class="welcome">
-              <h1>Ferramentas</h1>
-              <p>Área para as funções do ZELDRYS.</p>
-            </div>
-            <div class="grid">
-              <div class="tile"><h3>Central de ferramentas</h3><p>Espaço reservado para novas funções.</p></div>
-              <div class="tile"><h3>Gerenciamento</h3><p>Novos recursos poderão ser adicionados aqui.</p></div>
-              <div class="tile"><h3>Utilidades</h3><p>Área preparada para futuras ferramentas.</p></div>
-            </div>
-          </section>
+      <section class="page" id="ferramentas">
 
+  <div id="ferramentas-home">
+    <div class="welcome">
+      <h1>Ferramentas</h1>
+      <p>Explore as ferramentas do ZELDRYS.</p>
+    </div>
+
+    <div class="grid">
+      <div class="tile">
+        <h3>✦ ZELDRYS AI</h3>
+        <p>Sua inteligência artificial pessoal.</p>
+        <button onclick="abrirIA()">Abrir inteligência artificial</button>
+      </div>
+
+      <div class="tile">
+        <h3>Gerenciamento</h3>
+        <p>Gerencie suas ferramentas.</p>
+      </div>
+
+      <div class="tile">
+        <h3>Utilidades</h3>
+        <p>Novas funções em breve.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="tela-ia" style="display:none;">
+    <button onclick="fecharIA()">← Voltar</button>
+
+    <div class="welcome">
+      <h1>✦ ZELDRYS AI</h1>
+      <p>Como posso ajudar você hoje?</p>
+    </div>
+
+    <div id="chat-mensagens"
+         style="height:350px; overflow-y:auto; padding:15px; border-radius:12px; background:#171720; margin:15px 0;">
+    </div>
+
+    <form onsubmit="enviarMensagem(event)">
+      <textarea id="mensagem-ia"
+        placeholder="Digite sua mensagem..."
+        required
+        style="width:100%; min-height:65px; padding:12px; border-radius:10px;">
+      </textarea>
+
+      <button type="submit">Enviar mensagem ➤</button>
+    </form>
+  </div>
+
+</section>
           <section class="page" id="config">
             <div class="welcome">
               <h1>Configurações</h1>
@@ -271,7 +310,62 @@ def painel():
           document.getElementById('sidebar').classList.toggle('open');
         }
 
-        function showPage(id, btn) {
+        function showPage(id, btn) { 
+        function abrirIA() {
+  document.getElementById("ferramentas-home").style.display = "none";
+  document.getElementById("tela-ia").style.display = "block";
+}
+
+function fecharIA() {
+  document.getElementById("tela-ia").style.display = "none";
+  document.getElementById("ferramentas-home").style.display = "block";
+}
+
+let historicoIA = [];
+
+async function enviarMensagem(event) {
+  event.preventDefault();
+
+  const campo = document.getElementById("mensagem-ia");
+  const chat = document.getElementById("chat-mensagens");
+  const mensagem = campo.value.trim();
+
+  if (!mensagem) return;
+
+  historicoIA.push({ role: "user", content: mensagem });
+
+  chat.innerHTML += `<p><b>Você:</b> ${mensagem.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;
+  campo.value = "";
+
+  const carregando = document.createElement("p");
+  carregando.textContent = "ZELDRYS AI está pensando...";
+  chat.appendChild(carregando);
+
+  try {
+    const resposta = await fetch("/api/ia", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensagens: historicoIA })
+    });
+
+    const dados = await resposta.json();
+    carregando.remove();
+
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Erro ao consultar a IA.");
+    }
+
+    historicoIA.push({ role: "assistant", content: dados.resposta });
+
+    const mensagemIA = document.createElement("p");
+    mensagemIA.textContent = "ZELDRYS AI: " + dados.resposta;
+    chat.appendChild(mensagemIA);
+    chat.scrollTop = chat.scrollHeight;
+
+  } catch (erro) {
+    carregando.textContent = erro.message;
+  }
+}
           document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
           document.getElementById(id).classList.add('active');
           document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('active'));
