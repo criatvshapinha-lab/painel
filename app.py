@@ -664,17 +664,27 @@ def api_ia():
         return jsonify({"erro": "Mensagem inválida."}), 400
 
     try:
-        cliente = OpenAI(api_key=chave)
+        cliente = Groq(api_key=chave)
 
-        resposta = cliente.responses.create(
-            model="gpt-6.3-astra",
-            instructions=(
+     resposta = cliente.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[
+        {
+            "role": "system",
+            "content": (
                 "Você é a ZELDRYS AI, uma ferramenta do painel ZELDRYS. "
                 "Ajude com programação, tecnologia, estudos e assuntos gerais. "
                 "Responda em português quando apropriado."
-            ),
-            input=entrada,
-            max_output_tokens=700
+            )
+        },
+        *entrada
+    ],
+    max_completion_tokens=700
+)
+
+return jsonify({
+    "resposta": resposta.choices[0].message.content
+})
         )
 
         return jsonify({"resposta": resposta.output_text})
