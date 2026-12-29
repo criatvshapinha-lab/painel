@@ -372,6 +372,65 @@ async function enviarMensagem(event) {
           if (btn) btn.classList.add('active');
           document.getElementById('sidebar').classList.remove('open');
         }
+        function abrirIA() {
+  document.getElementById("ferramentas-home").style.display = "none";
+  document.getElementById("tela-ia").style.display = "block";
+}
+
+function fecharIA() {
+  document.getElementById("tela-ia").style.display = "none";
+  document.getElementById("ferramentas-home").style.display = "block";
+}
+
+let historicoIA = [];
+
+async function enviarMensagem(event) {
+  event.preventDefault();
+
+  const campo = document.getElementById("mensagem-ia");
+  const chat = document.getElementById("chat-mensagens");
+  const mensagem = campo.value.trim();
+
+  if (!mensagem) return;
+
+  historicoIA.push({ role: "user", content: mensagem });
+
+  const textoUsuario = document.createElement("p");
+  textoUsuario.textContent = "Você: " + mensagem;
+  chat.appendChild(textoUsuario);
+
+  campo.value = "";
+
+  const carregando = document.createElement("p");
+  carregando.textContent = "ZELDRYS AI está pensando...";
+  chat.appendChild(carregando);
+
+  try {
+    const resposta = await fetch("/api/ia", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensagens: historicoIA })
+    });
+
+    const dados = await resposta.json();
+    carregando.remove();
+
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Erro ao consultar a IA.");
+    }
+
+    historicoIA.push({ role: "assistant", content: dados.resposta });
+
+    const mensagemIA = document.createElement("p");
+    mensagemIA.textContent = "ZELDRYS AI: " + dados.resposta;
+    chat.appendChild(mensagemIA);
+
+    chat.scrollTop = chat.scrollHeight;
+
+  } catch (erro) {
+    carregando.textContent = erro.message;
+  }
+}
       </script>
     </body>
     </html>
