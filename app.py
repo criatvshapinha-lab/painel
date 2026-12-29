@@ -322,7 +322,6 @@ def login():
     </div></body></html>
     """, erro=erro)
 
-@app.route("/painel")
 def painel():
     if not session.get("logado"):
         return redirect(url_for("login"))
